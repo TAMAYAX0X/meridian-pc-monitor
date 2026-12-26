@@ -2,8 +2,7 @@
 
 一款基于 Windows 原生 `.NET + WebView2` 打造的轻量级独立桌面软件（整包仅约 **2 MB**），将《星际公民》飞行仪表盘美学改造为覆盖全机状态的实时监控仪表与桌面动态壁纸。
 
-> ### 声明：AI 辅助制作 & 思路来源
-> - **AI 辅助制作**：本项目由作者提出产品构想、功能规划、主次层级规范与交互视觉审校，并借助 **AI 编程助手（Antigravity / Gemini）** 协作完成代码改造、C# 原生桌面宿主开发、全比例自适应布局与客制化设置中心实现。
+> ### 声明： 思路来源
 > - **思路与源码来源**：本项目的视觉美学、配色纪律、本地 OFL 字体与核心 3D 矢量硬件动画引擎（3D 显卡/散热发光层、3D CPU 96 针脚阵列、16 层 3D 内存堆栈、96 线动态指针时钟与手绘等宽矢量数字）均源自 B 站 UP 主 **喵5厨** 的开源项目 **[NoctiluxM5/MERIDIAN](https://github.com/NoctiluxM5/MERIDIAN)**（v1.6 `dev` 分支，采用 **Apache License 2.0** 协议）及其 B 站宣传视频 [《星际公民》子午线飞行仪表｜MERIDIAN v1.6](https://www.bilibili.com/video/BV1nQSVzUEs5)。
 > - 本项目为独立的开源衍生作品，完整保留上游 `LICENSE`、`NOTICE`、`THIRD_PARTY.md` 及字体许可文件，与原项目作者及 Cloud Imperium Games 无官方隶属关系。
 
