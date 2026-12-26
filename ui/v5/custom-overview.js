@@ -9,7 +9,7 @@ const CustomOverview = (() => {
     cpu:     { label: 'CPU',     zh: '处理器',   styles: ['radial', 'model3d', 'ribbon', 'rings', 'tunnel', 'wave', 'bar', 'numeric'] },
     memory:  { label: 'MEMORY',  zh: '内存',     styles: ['wave', 'model3d', 'ribbon', 'rings', 'radial', 'bar', 'numeric'] },
     vram:    { label: 'VRAM',    zh: '显存',     styles: ['bar', 'rings', 'radial', 'numeric'] },
-    storage: { label: 'STORAGE', zh: '存储磁盘', styles: ['bar', 'rings', 'radial', 'numeric'] },
+    storage: { label: 'STORAGE', zh: '存储磁盘', styles: ['bar', 'rings', 'radial', 'ribbon', 'numeric'] },
     network: { label: 'NETWORK', zh: '网络流量', styles: ['wave', 'ribbon', 'radial', 'rings', 'tunnel', 'bar', 'numeric'] },
     cores:   { label: 'CORES',   zh: '多核拓扑', styles: ['bar', 'rings', 'radial', 'numeric'] },
     power:   { label: 'POWER',   zh: '电源电池', styles: ['bar', 'ribbon', 'rings', 'radial', 'numeric'] }
@@ -84,8 +84,13 @@ const CustomOverview = (() => {
     sm.vramShr = lp(sm.vramShr, vsp, 0.22);
     sm.swap = lp(sm.swap, data.swapTotalGB > 0 ? cl(data.swapUsedGB / data.swapTotalGB * 100, 0, 100) : 0, 0.2);
 
-    const d0 = Array.isArray(data.disks) && data.disks[0] ? data.disks[0].pct : 0;
-    sm.diskPct = lp(sm.diskPct, cl(d0, 0, 100), 0.2);
+    let diskPct = 0;
+    if (Array.isArray(data.disks) && data.disks.length) {
+      let sumU = 0, sumT = 0;
+      for (const dk of data.disks) { sumU += max(0, dk.usedGB || 0); sumT += max(0, dk.totalGB || 0); }
+      diskPct = sumT > 0 ? (sumU / sumT * 100) : (data.disks[0].pct || 0);
+    }
+    sm.diskPct = lp(sm.diskPct, cl(diskPct, 0, 100), 0.2);
     sm.diskR = lp(sm.diskR, max(0, data.diskReadMBs || 0), 0.28);
     sm.diskW = lp(sm.diskW, max(0, data.diskWriteMBs || 0), 0.28);
     sm.netDn = lp(sm.netDn, max(0, data.netDownMBs || 0), 0.30);
@@ -285,6 +290,32 @@ const CustomOverview = (() => {
     }
   }
 
+  // Multi-drive compact industrial list for left column alongside animated dials/rings/ribbons
+  function drawStorageLeftList(x, topY, w, availH, disks, isPrimary) {
+    const maxCount = isPrimary ? 5 : (availH >= 92 ? 4 : 3);
+    const list = (disks && disks.length ? disks : [{ mount: 'C:', usedGB: 0, totalGB: 1, pct: 0 }]).slice(0, maxCount);
+    const count = list.length;
+    const rowH = cl(availH / max(1, count), 20, isPrimary ? 40 : 32);
+    const totalH = rowH * count;
+    const startY = topY + max(0, (availH - totalH) * 0.5);
+    const showCap = w >= 145;
+    const mountPx = cl(rowH * 0.44, 10.5, isPrimary ? 15 : 13);
+    const capPx = cl(rowH * 0.38, 9.5, isPrimary ? 13 : 11.5);
+    const pctPx = cl(rowH * 0.44, 10.5, isPrimary ? 15 : 13);
+
+    for (let i = 0; i < count; i++) {
+      const dk = list[i];
+      const hot = dk.pct >= 88;
+      const ry = startY + i * rowH + mountPx + 1;
+      type(dk.mount, x, ry, mountPx, hot ? SIGNAL : INK, 'left', 0.5, 600, 'B', 36);
+      if (showCap) {
+        type(`${round(dk.usedGB)}/${round(dk.totalGB)}G`, x + w - 40, ry, capPx, METAL, 'right', 0.2, 500, 'B', max(48, w - 76));
+      }
+      type(`${round(dk.pct)}%`, x + w, ry, pctPx, hot ? SIGNAL : INK, 'right', 0.2, 600, 'B', 38);
+      drawRailBar(x, ry + cl(rowH * 0.20, 4, 7), w, cl(dk.pct / 100, 0, 1), hot);
+    }
+  }
+
   // MERIDIAN signature shaded vertical-hatch + smooth curve waveform
   function drawWaveChart(x, y, w, h, seriesArr, maxVal, secondaryArr = null) {
     const base = y + h;
@@ -385,10 +416,14 @@ const CustomOverview = (() => {
         const disks = Array.isArray(d.disks) ? d.disks : [];
         const d0 = disks[0] || { mount: 'C:', usedGB: 0, totalGB: 1, pct: 0 };
         const rf = fmtDiskRate(sm.diskR), wf = fmtDiskRate(sm.diskW);
+        const anyHot = disks.some(dk => dk.pct >= 88);
+        const compactSummary = disks.length > 1
+          ? disks.slice(0, 4).map(dk => `${dk.mount}${round(dk.pct)}%`).join('  ')
+          : `${d0.mount} ${round(d0.usedGB)}/${round(d0.totalGB)}G`;
         return {
           title: I18N.hud('hudStorage'), valueNum: String(round(sm.diskPct)), unit: '%', ratio: sm.diskPct / 100,
-          disks, subLeft: `${d0.mount} ${round(d0.usedGB)}/${round(d0.totalGB)}G`,
-          subRight: `R ${rf.num}  W ${wf.num}`, hot: sm.diskPct >= 88
+          disks, subLeft: compactSummary,
+          subRight: `R ${rf.num}  W ${wf.num}`, hot: anyHot || sm.diskPct >= 88
         };
       }
       case 'network': {
@@ -502,6 +537,8 @@ const CustomOverview = (() => {
           label(I18N.hud('hudTx'), ix + 10, botR + lblPx, DIM, 'left', lblPx, 0.8);
           const txW = nums(m.upFmt.num, ix + 10, botR + lblPx + 5, numH, METAL, 'left', 10.2, 8);
           type(m.upFmt.unit, ix + 10 + txW + 5, botR + lblPx + 5 + numH - 1, cl(numH * 0.58, 10, 14), DIM, 'left', 0.4, 500, 'B', max(30, leftW - txW - 18));
+        } else if (widget.id === 'storage' && m.disks && m.disks.length > 1) {
+          drawStorageLeftList(ix, bodyY + 2, leftW, bodyH - 4, m.disks, isPrimary);
         } else {
           const bigH = cl(min(bodyH * 0.42, leftW * 0.34), 22, isPrimary ? 72 : 38);
           const fit = min(1, (leftW - 36) / max(1, numw(m.valueNum, bigH, 9)));
@@ -592,6 +629,8 @@ const CustomOverview = (() => {
           label(I18N.hud('hudTx'), ix + 10, botR + lblPx, DIM, 'left', lblPx, 0.8);
           const txW = nums(m.upFmt.num, ix + 10, botR + lblPx + 5, numH, METAL, 'left', 10.2, 8);
           type(m.upFmt.unit, ix + 10 + txW + 5, botR + lblPx + 5 + numH - 1, cl(numH * 0.58, 10, 14), DIM, 'left', 0.4, 500, 'B', max(28, leftW - txW - 18));
+        } else if (widget.id === 'storage' && m.disks && m.disks.length > 1) {
+          drawStorageLeftList(ix, bodyY + 2, leftW, bodyH - 4, m.disks, isPrimary);
         } else {
           const bigH = cl(min(bodyH * 0.42, leftW * 0.42), 22, isPrimary ? 74 : 38);
           const fh = bigH * min(1, (leftW - 32) / max(1, numw(m.valueNum, bigH, 9)));
@@ -634,6 +673,8 @@ const CustomOverview = (() => {
           label(I18N.hud('hudTx'), ix + 10, botR + lblPx, DIM, 'left', lblPx, 0.8);
           const txW = nums(m.upFmt.num, ix + 10, botR + lblPx + 5, numH, METAL, 'left', 10.2, 8);
           type(m.upFmt.unit, ix + 10 + txW + 5, botR + lblPx + 5 + numH - 1, cl(numH * 0.58, 10, 14), DIM, 'left', 0.4, 500, 'B', max(28, leftW - txW - 18));
+        } else if (widget.id === 'storage' && m.disks && m.disks.length > 1) {
+          drawStorageLeftList(ix, bodyY + 2, leftW, bodyH - 4, m.disks, isPrimary);
         } else {
           const bigH = cl(min(bodyH * 0.42, leftW * 0.34), 22, isPrimary ? 72 : 38);
           const fh = bigH * min(1, (leftW - 36) / max(1, numw(m.valueNum, bigH, 9)));
@@ -782,6 +823,24 @@ const CustomOverview = (() => {
         label(I18N.hud('hudTx'), ix + 10, y2 + lblPx + 2, DIM, 'left', lblPx, 0.8);
         const txW = nums(m.upFmt.num, ix + 10, y2 + lblPx + 8, numH, METAL, 'left', 9.6, 8.5);
         type(m.upFmt.unit, ix + 10 + txW + 6, y2 + lblPx + 8 + numH - 1, cl(numH * 0.52, 11, 20), DIM, 'left', 0.3, 500, 'B', 64);
+      } else if (widget.id === 'storage' && m.disks && m.disks.length > 1) {
+        const list = m.disks.slice(0, isPrimary ? 4 : 3);
+        const cols = iw >= 260 ? list.length : min(2, list.length);
+        const rows = Math.ceil(list.length / cols);
+        const cellW = (iw - (cols - 1) * 14) / cols;
+        const cellH = bodyH / rows;
+        const numH = cl(min(cellH * 0.42, cellW * 0.34), 18, isPrimary ? 44 : 28);
+        for (let i = 0; i < list.length; i++) {
+          const dk = list[i];
+          const hot = dk.pct >= 88;
+          const col = i % cols, row = floor(i / cols);
+          const cx = ix + col * (cellW + 14);
+          const cy = bodyY + row * cellH + max(2, (cellH - numH - 28) * 0.5);
+          type(dk.mount, cx, cy + 12, 12, hot ? SIGNAL : DIM, 'left', 0.8, 600, 'B', 38);
+          const nw = nums(String(round(dk.pct)), cx, cy + 18, numH, hot ? SIGNAL : INK, 'left', 9.5, 9);
+          type('%', cx + nw + 4, cy + 18 + numH - 1, cl(numH * 0.48, 10, 18), SIGNAL, 'left', 0, 500, 'B', 22);
+          type(`${round(dk.usedGB)}/${round(dk.totalGB)}G`, cx, cy + 18 + numH + 14, 11, METAL, 'left', 0.2, 500, 'B', cellW);
+        }
       } else {
         const bigH = cl(min(bodyH * 0.52, iw * (widget.id === 'clock' ? 0.24 : 0.30)), 28, isPrimary ? 88 : 50);
         const cy = bodyY + bodyH * 0.46 - bigH * 0.5;
