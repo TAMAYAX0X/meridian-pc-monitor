@@ -1,0 +1,17 @@
+{
+  "contentrating": "Everyone",
+  "description": "MERIDIAN // SYSTEM — 原生 Windows 电脑全状态实时监控桌面软件与动态壁纸（100% 复用 MERIDIAN v1.6 原版矢量 3D 硬件动画，免 Python/免浏览器，内置硬件采集，自动适配任意屏幕比例与分辨率）。",
+  "file": "MERIDIAN-System.exe",
+  "general": {
+    "properties": {}
+  },
+  "preview": "preview.png",
+  "tags": [
+    "Technology",
+    "Sci-Fi",
+    "Minimalist"
+  ],
+  "title": "MERIDIAN // SYSTEM PC Monitor (Native App)",
+  "type": "application",
+  "version": 1
+}

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MERIDIAN // SYSTEM</title>
+  <link rel="stylesheet" href="v5/settings-ui.css">
+  <style>
+    @font-face { font-family: B; font-weight: 500; src: url(fonts/Barlow-Medium.ttf); }
+    @font-face { font-family: B; font-weight: 600; src: url(fonts/Barlow-SemiBold.ttf); }
+    @font-face { font-family: M; font-weight: 400; src: url(fonts/Manrope_400Regular.ttf); }
+    @font-face { font-family: I; font-weight: 400; src: url(fonts/Inter_400Regular.ttf); }
+    @font-face { font-family: C; font-weight: 600; src: url(fonts/BarlowCondensed-SemiBold.ttf); }
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      background: #090B0D;
+      color: #F5F4EF;
+      overflow: hidden;
+      user-select: none;
+    }
+    body {
+      display: grid;
+      place-items: center;
+      font: 22px B, "Microsoft YaHei UI", sans-serif;
+    }
+    canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: block;
+      cursor: default;
+    }
+    #loading {
+      position: absolute;
+      color: #ADB4BA;
+      letter-spacing: 3px;
+      font: 600 18px B, sans-serif;
+      text-align: center;
+    }
+    html[data-theme=light], html[data-theme=light] body {
+      background: #EFF1F5;
+      color: #161C23;
+    }
+    html[data-theme=light] #loading {
+      color: #485460;
+    }
+  </style>
+</head>
+<body data-mode="live">
+  <div id="loading">MERIDIAN &nbsp; SYSTEM</div>
+  <script src="v5/meridian.js"></script>
+  <script src="v5/theme.js"></script>
+  <script src="v5/kit.js"></script>
+  <script src="v5/horizon-face.js"></script>
+  <script src="v5/context.js"></script>
+  <script src="v5/instruments.js"></script>
+  <script src="v5/system-view.js"></script>
+  <script src="v5/desktop-stage.js"></script>
+  <script src="v5/i18n.js"></script>
+  <script src="v5/pc-deck.js"></script>
+  <script src="v5/custom-overview.js"></script>
+  <script src="v5/settings-ui.js"></script>
+  <script src="v5/pc-wallpaper.js"></script>
+</body>
+</html>
