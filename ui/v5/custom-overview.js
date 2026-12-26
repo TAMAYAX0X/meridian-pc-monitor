@@ -4,20 +4,23 @@
 // original 3D GPU/CPU/RAM renderers, tabular vector numerals, and hairline rails.
 const CustomOverview = (() => {
   const CATALOG = {
-    clock:   { label: 'CLOCK',   zh: '时钟',     styles: ['radial', 'numeric'] },
-    gpu:     { label: 'GPU',     zh: '显卡',     styles: ['model3d', 'radial', 'wave', 'bar', 'numeric'] },
-    cpu:     { label: 'CPU',     zh: '处理器',   styles: ['radial', 'model3d', 'wave', 'bar', 'numeric'] },
-    memory:  { label: 'MEMORY',  zh: '内存',     styles: ['wave', 'model3d', 'radial', 'bar', 'numeric'] },
-    vram:    { label: 'VRAM',    zh: '显存',     styles: ['bar', 'radial', 'numeric'] },
-    storage: { label: 'STORAGE', zh: '存储磁盘', styles: ['bar', 'radial', 'numeric'] },
-    network: { label: 'NETWORK', zh: '网络流量', styles: ['wave', 'radial', 'bar', 'numeric'] },
-    cores:   { label: 'CORES',   zh: '多核拓扑', styles: ['bar', 'radial', 'numeric'] },
-    power:   { label: 'POWER',   zh: '电源电池', styles: ['bar', 'radial', 'numeric'] }
+    clock:   { label: 'CLOCK',   zh: '时钟',     styles: ['radial', 'tunnel', 'numeric'] },
+    gpu:     { label: 'GPU',     zh: '显卡',     styles: ['model3d', 'radial', 'ribbon', 'rings', 'tunnel', 'wave', 'bar', 'numeric'] },
+    cpu:     { label: 'CPU',     zh: '处理器',   styles: ['radial', 'model3d', 'ribbon', 'rings', 'tunnel', 'wave', 'bar', 'numeric'] },
+    memory:  { label: 'MEMORY',  zh: '内存',     styles: ['wave', 'model3d', 'ribbon', 'rings', 'radial', 'bar', 'numeric'] },
+    vram:    { label: 'VRAM',    zh: '显存',     styles: ['bar', 'rings', 'radial', 'numeric'] },
+    storage: { label: 'STORAGE', zh: '存储磁盘', styles: ['bar', 'rings', 'radial', 'numeric'] },
+    network: { label: 'NETWORK', zh: '网络流量', styles: ['wave', 'ribbon', 'radial', 'rings', 'tunnel', 'bar', 'numeric'] },
+    cores:   { label: 'CORES',   zh: '多核拓扑', styles: ['bar', 'rings', 'radial', 'numeric'] },
+    power:   { label: 'POWER',   zh: '电源电池', styles: ['bar', 'ribbon', 'rings', 'radial', 'numeric'] }
   };
 
   const STYLE_LABELS = {
     radial:  '类圆形仪表盘 (96线动效)',
     model3d: '3D 硬件模型动画',
+    ribbon:  '3D 立体丝带波形 (原版 Pulse)',
+    rings:   '同心准星脉冲环 (原版 Align)',
+    tunnel:  '量子星流隧道 (原版 Quantum)',
     wave:    '实时波形曲线',
     bar:     '精密分段进度条',
     numeric: '极简矢量纯数字'
@@ -441,11 +444,11 @@ const CustomOverview = (() => {
     const bodyY = iy + titlePx + (isPrimary ? 14 : 10);
     const bodyH = max(28, ih - titlePx - (isPrimary ? 18 : 12));
     label(m.title, ix, iy + titlePx, m.hot ? SIGNAL : DIM, 'left', titlePx, 2.0);
-    const hideTopSubRight = widget.style === 'bar' || (widget.id === 'network' && widget.style === 'radial' && iw >= bodyH * 1.35);
+    const hideTopSubRight = widget.style === 'bar' || (widget.id === 'network' && ['radial', 'rings', 'ribbon'].includes(widget.style) && iw >= bodyH * 1.35);
     if (m.subRight && !hideTopSubRight) {
       const topR = widget.id === 'network' ? m.subLeft : m.subRight;
       type(topR, ix + iw, iy + titlePx, isPrimary ? 15 : 12.5, METAL, 'right', 0.6, 500, 'B', iw * 0.55);
-    } else if (widget.id === 'network' && widget.style === 'radial') {
+    } else if (widget.id === 'network' && ['radial', 'rings', 'ribbon'].includes(widget.style)) {
       type(m.subLeft, ix + iw, iy + titlePx, isPrimary ? 14 : 12, METAL, 'right', 1.0, 600, 'B', iw * 0.45);
     }
 
@@ -567,6 +570,100 @@ const CustomOverview = (() => {
         type(m.unit, ix + nw + 5, bodyY + bodyH - 3, numH * 0.55, SIGNAL, 'left', 0, 500, 'B', 36);
         type(m.subLeft, ix + iw, bodyY + bodyH - 4, 13, METAL, 'right', 0.4, 500, 'B', iw * 0.55);
       }
+    }
+
+    // ---- STYLE 2B: ORIGINAL PULSE 3D FLOWING RIBBON (Screenshot 3!) ----
+    else if (widget.style === 'ribbon') {
+      if (iw >= bodyH * 1.35) {
+        const leftW = iw * (isPrimary ? 0.36 : 0.40);
+        const rx = ix + leftW + 8, rw = iw - leftW - 8;
+        if (widget.id === 'network') {
+          const rowH = min(bodyH * 0.46, 48);
+          const topR = bodyY + bodyH * 0.5 - rowH * 0.92;
+          const botR = bodyY + bodyH * 0.5 + rowH * 0.08;
+          const numH = cl(rowH * 0.52, 14, isPrimary ? 28 : 20);
+          const lblPx = cl(numH * 0.58, 10, 13);
+          ln(ix + 1.5, topR + 2, ix + 1.5, topR + rowH * 0.78, SIGNAL, 2.4);
+          label(I18N.hud('hudRx'), ix + 10, topR + lblPx, DIM, 'left', lblPx, 0.8);
+          const rxW = nums(m.dnFmt.num, ix + 10, topR + lblPx + 5, numH, INK, 'left', 10.2, 8);
+          type(m.dnFmt.unit, ix + 10 + rxW + 5, topR + lblPx + 5 + numH - 1, cl(numH * 0.58, 10, 14), SIGNAL, 'left', 0.4, 600, 'B', max(28, leftW - rxW - 18));
+          ctx.save(); ctx.setLineDash([3, 3]);
+          ln(ix + 1.5, botR + 2, ix + 1.5, botR + rowH * 0.78, METAL, 2.2); ctx.restore();
+          label(I18N.hud('hudTx'), ix + 10, botR + lblPx, DIM, 'left', lblPx, 0.8);
+          const txW = nums(m.upFmt.num, ix + 10, botR + lblPx + 5, numH, METAL, 'left', 10.2, 8);
+          type(m.upFmt.unit, ix + 10 + txW + 5, botR + lblPx + 5 + numH - 1, cl(numH * 0.58, 10, 14), DIM, 'left', 0.4, 500, 'B', max(28, leftW - txW - 18));
+        } else {
+          const bigH = cl(min(bodyH * 0.42, leftW * 0.42), 22, isPrimary ? 74 : 38);
+          const fh = bigH * min(1, (leftW - 32) / max(1, numw(m.valueNum, bigH, 9)));
+          const numY = bodyY + bodyH * 0.48 - fh * 0.58;
+          const nw = nums(m.valueNum, ix, numY, fh, INK, 'left', 9.0, 9);
+          if (m.unit) type(m.unit, ix + nw + 6, numY + fh - 1, cl(fh * 0.46, 11, 28), SIGNAL, 'left', 0, 500, 'B', 44);
+          type(m.subLeft, ix, numY + fh + cl(bodyH * 0.16, 16, 24), isPrimary ? 15 : 12.5, METAL, 'left', 0.6, 500, 'B', leftW);
+        }
+        MeridianFX.drawPulseRibbon(rx, bodyY, rw, bodyH, m.ratio, wallSec, { compact: !isPrimary });
+      } else {
+        MeridianFX.drawPulseRibbon(ix, bodyY, iw, bodyH * 0.70, m.ratio, wallSec, { compact: !isPrimary });
+        const numH = cl(bodyH * 0.22, 18, 34);
+        const nw = nums(m.valueNum, ix, bodyY + bodyH - numH - 2, numH, INK, 'left', 10, 9);
+        if (m.unit) type(m.unit, ix + nw + 5, bodyY + bodyH - 3, numH * 0.55, SIGNAL, 'left', 0, 500, 'B', 38);
+        type(m.subLeft, ix + iw, bodyY + bodyH - 4, 12.5, METAL, 'right', 0.4, 500, 'B', iw * 0.55);
+      }
+    }
+
+    // ---- STYLE 2C: ORIGINAL ALIGN CONCENTRIC RETICLE RINGS (Screenshot 1!) ----
+    else if (widget.style === 'rings') {
+      if (iw >= bodyH * 1.35) {
+        const dialR = min(bodyH * 0.45, iw * 0.27);
+        const dialCx = ix + iw - dialR - 10;
+        const dialCy = bodyY + bodyH * 0.50;
+        MeridianFX.drawAlignRings(dialCx, dialCy, dialR, m.ratio, wallSec, {
+          alwaysConcentric: true,
+          centerText: null // Keep iconic crisp crosshair + SIGNAL dot when text is on left!
+        });
+        const leftW = max(68, dialCx - dialR - ix - 16);
+        if (widget.id === 'network') {
+          const rowH = min(bodyH * 0.46, 48);
+          const topR = dialCy - rowH * 0.92, botR = dialCy + rowH * 0.08;
+          const numH = cl(rowH * 0.52, 14, isPrimary ? 28 : 20), lblPx = cl(numH * 0.58, 10, 13);
+          ln(ix + 1.5, topR + 2, ix + 1.5, topR + rowH * 0.78, SIGNAL, 2.4);
+          label(I18N.hud('hudRx'), ix + 10, topR + lblPx, DIM, 'left', lblPx, 0.8);
+          const rxW = nums(m.dnFmt.num, ix + 10, topR + lblPx + 5, numH, INK, 'left', 10.2, 8);
+          type(m.dnFmt.unit, ix + 10 + rxW + 5, topR + lblPx + 5 + numH - 1, cl(numH * 0.58, 10, 14), SIGNAL, 'left', 0.4, 600, 'B', max(28, leftW - rxW - 18));
+          ctx.save(); ctx.setLineDash([3, 3]);
+          ln(ix + 1.5, botR + 2, ix + 1.5, botR + rowH * 0.78, METAL, 2.2); ctx.restore();
+          label(I18N.hud('hudTx'), ix + 10, botR + lblPx, DIM, 'left', lblPx, 0.8);
+          const txW = nums(m.upFmt.num, ix + 10, botR + lblPx + 5, numH, METAL, 'left', 10.2, 8);
+          type(m.upFmt.unit, ix + 10 + txW + 5, botR + lblPx + 5 + numH - 1, cl(numH * 0.58, 10, 14), DIM, 'left', 0.4, 500, 'B', max(28, leftW - txW - 18));
+        } else {
+          const bigH = cl(min(bodyH * 0.42, leftW * 0.34), 22, isPrimary ? 72 : 38);
+          const fh = bigH * min(1, (leftW - 36) / max(1, numw(m.valueNum, bigH, 9)));
+          const numY = dialCy - fh * 0.62;
+          const nw = nums(m.valueNum, ix, numY, fh, INK, 'left', 9.2, 9);
+          if (m.unit) type(m.unit, ix + nw + 6, numY + fh - 1, cl(fh * 0.46, 11, 28), SIGNAL, 'left', 0, 500, 'B', 56);
+          type(m.subLeft, ix, numY + fh + cl(bodyH * 0.16, 16, 24), isPrimary ? 15 : 12.5, METAL, 'left', 0.6, 500, 'B', leftW);
+        }
+      } else {
+        const dialR = min(bodyH * 0.40, iw * 0.40);
+        const dialCx = ix + iw * 0.5, dialCy = bodyY + bodyH * 0.45;
+        MeridianFX.drawAlignRings(dialCx, dialCy, dialR, m.ratio, wallSec, {
+          alwaysConcentric: true, centerText: m.valueNum, centerUnit: m.unit
+        });
+        type(m.subLeft, dialCx, bodyY + bodyH - 2, isPrimary ? 14 : 11.5, METAL, 'center', 0.6, 500, 'B', iw);
+      }
+    }
+
+    // ---- STYLE 2D: ORIGINAL QUANTUM WARP TUNNEL (Screenshot 2!) ----
+    else if (widget.style === 'tunnel') {
+      MeridianFX.drawQuantumTunnel(ix, bodyY, iw, bodyH, wallSec, {
+        compact: !isPrimary,
+        speedRatio: widget.id === 'clock' ? cl(max(sm.cpu, sm.gpu) / 100, 0.18, 1) : cl(m.ratio, 0.15, 1),
+        hubRadius: isPrimary ? 185 : 195,
+        topLabel: widget.id === 'clock' ? (signals.date || 'LOCAL') : m.title,
+        centerText: m.valueNum,
+        prevText: widget.id === 'clock' ? m.prevNum : null,
+        rollPhase: widget.id === 'clock' ? (quiet ? 1 : cl(mod(worldSec, 60) / 0.52)) : null,
+        bottomLabel: widget.id === 'clock' ? 'QUANTUM' : (m.unit || m.subLeft)
+      });
     }
 
     // ---- STYLE 3: LIVE WAVEFORM CURVE (MERIDIAN shaded hatch + trace) ----
@@ -860,10 +957,12 @@ const CustomOverview = (() => {
       { id: 'gpu',      tag: 'GPU' },
       { id: 'cpu',      tag: 'CPU' },
       { id: 'ram',      tag: 'RAM' },
-      { id: 'both',     tag: 'DUAL' },
+      { id: 'tunnel',   tag: 'QT' },
+      { id: 'pulse',    tag: 'PLS' },
+      { id: 'align',    tag: 'ALG' },
       { id: 'stand',    tag: 'CLK' }
     ];
-    const navW = min(380, IW * (LW < 780 ? 1 : 0.48));
+    const navW = min(440, IW * (LW < 780 ? 1 : 0.52));
     const navX = LW - PAD - navW;
     const itemW = navW / stages.length;
     for (let i = 0; i < stages.length; i++) {

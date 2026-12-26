@@ -8,13 +8,17 @@ const SettingsUI = (() => {
   let activeTab = 'overview'; // overview | stage | theme
   let getStateFn = null;
   let onChangeFn = null;
+  let onPreviewThemeFn = null;
+  let onCancelPreviewFn = null;
   let onResetFn = null;
 
-  const ALL_CYCLE_KEYS = ['gpu', 'cpu', 'ram', 'both', 'stand', 'game'];
+  const ALL_CYCLE_KEYS = ['gpu', 'cpu', 'ram', 'tunnel', 'pulse', 'align', 'both', 'stand', 'game'];
 
   function mount(opts) {
     getStateFn = opts.getState;
     onChangeFn = opts.onChange;
+    onPreviewThemeFn = opts.onPreviewTheme;
+    onCancelPreviewFn = opts.onCancelPreview;
     onResetFn = opts.onReset;
 
     triggerEl = document.createElement('button');
@@ -101,6 +105,7 @@ const SettingsUI = (() => {
     isOpen = false;
     backdrop.classList.remove('open');
     drawer.classList.remove('open');
+    if (onCancelPreviewFn) onCancelPreviewFn();
   }
 
   function toggle() {
@@ -204,7 +209,7 @@ const SettingsUI = (() => {
   function renderStageTab(st) {
     const modeField = document.createElement('div');
     modeField.className = 'sd-field';
-    const modeKeys = ['overview', 'cycle', 'auto', 'gpu', 'cpu', 'ram', 'both', 'stand', 'game'];
+    const modeKeys = ['overview', 'cycle', 'auto', 'gpu', 'cpu', 'ram', 'tunnel', 'pulse', 'align', 'both', 'stand', 'game'];
     modeField.innerHTML = `
       <div class="sd-section-title">${I18N.t('mainModeTitle')}</div>
       <select class="sd-select" id="sd-stage-sel">
@@ -322,31 +327,102 @@ const SettingsUI = (() => {
     presetWrap.appendChild(grid);
     bodyEl.appendChild(presetWrap);
 
+    // Manual-confirm Custom Color Picker + Hex text input (NEVER destroys DOM while dragging/typing!)
     const colorField = document.createElement('div');
     colorField.className = 'sd-field';
-    const curAccent = st.customAccent || SIGNAL || '#FF612D';
-    const curBg = st.customBg || BG || '#090B0D';
+    let draftAccent = (st.customAccent || SIGNAL || '#FF612D').toUpperCase();
+    let draftBg = (st.customBg || BG || '#090B0D').toUpperCase();
+    let accentDirty = false;
+    let bgDirty = false;
+
     colorField.innerHTML = `
       <div class="sd-section-title">${I18N.t('customColorTitle')}</div>
       <div class="sd-color-row">
         <span>${I18N.t('accentColor')}</span>
         <div class="sd-row-controls">
-          <input type="color" class="sd-color-input" id="sd-accent-pick" value="${curAccent}">
+          <input type="color" class="sd-color-input" id="sd-accent-pick" value="${draftAccent}">
+          <input type="text" class="sd-hex-input" id="sd-accent-hex" maxlength="7" value="${draftAccent}">
           <button type="button" class="sd-btn" id="sd-accent-clr">${I18N.t('resetBtn')}</button>
         </div>
       </div>
       <div class="sd-color-row">
         <span>${I18N.t('bgColor')}</span>
         <div class="sd-row-controls">
-          <input type="color" class="sd-color-input" id="sd-bg-pick" value="${curBg}">
+          <input type="color" class="sd-color-input" id="sd-bg-pick" value="${draftBg}">
+          <input type="text" class="sd-hex-input" id="sd-bg-hex" maxlength="7" value="${draftBg}">
           <button type="button" class="sd-btn" id="sd-bg-clr">${I18N.t('resetBtn')}</button>
         </div>
       </div>
+      <div class="sd-color-actions">
+        <span class="sd-foot-note" id="sd-color-status">${I18N.t('colorDraftHint')}</span>
+        <div class="sd-row-controls">
+          <button type="button" class="sd-btn" id="sd-color-cancel">${I18N.t('cancelBtn')}</button>
+          <button type="button" class="sd-btn primary-tag" id="sd-color-apply">${I18N.t('applyColor')}</button>
+        </div>
+      </div>
     `;
-    colorField.querySelector('#sd-accent-pick').addEventListener('input', (e) => emit({ customAccent: e.target.value.toUpperCase() }));
+
+    const accPick = colorField.querySelector('#sd-accent-pick');
+    const accHex = colorField.querySelector('#sd-accent-hex');
+    const bgPick = colorField.querySelector('#sd-bg-pick');
+    const bgHex = colorField.querySelector('#sd-bg-hex');
+    const statusEl = colorField.querySelector('#sd-color-status');
+    const validHex = (v) => /^#[0-9A-F]{6}$/.test(v);
+
+    const livePreview = () => {
+      if (onPreviewThemeFn) {
+        onPreviewThemeFn(accentDirty ? draftAccent : st.customAccent, bgDirty ? draftBg : st.customBg);
+      }
+      statusEl.textContent = I18N.t('colorPreviewPending');
+    };
+
+    accPick.addEventListener('input', () => {
+      draftAccent = accPick.value.toUpperCase();
+      accHex.value = draftAccent;
+      accentDirty = true;
+      livePreview();
+    });
+    accHex.addEventListener('input', () => {
+      let v = accHex.value.trim().toUpperCase();
+      if (v && !v.startsWith('#')) v = '#' + v;
+      if (validHex(v)) {
+        draftAccent = v;
+        accPick.value = v;
+        accentDirty = true;
+        livePreview();
+      }
+    });
     colorField.querySelector('#sd-accent-clr').addEventListener('click', () => emit({ customAccent: '' }));
-    colorField.querySelector('#sd-bg-pick').addEventListener('input', (e) => emit({ customBg: e.target.value.toUpperCase() }));
+
+    bgPick.addEventListener('input', () => {
+      draftBg = bgPick.value.toUpperCase();
+      bgHex.value = draftBg;
+      bgDirty = true;
+      livePreview();
+    });
+    bgHex.addEventListener('input', () => {
+      let v = bgHex.value.trim().toUpperCase();
+      if (v && !v.startsWith('#')) v = '#' + v;
+      if (validHex(v)) {
+        draftBg = v;
+        bgPick.value = v;
+        bgDirty = true;
+        livePreview();
+      }
+    });
     colorField.querySelector('#sd-bg-clr').addEventListener('click', () => emit({ customBg: '' }));
+
+    colorField.querySelector('#sd-color-cancel').addEventListener('click', () => {
+      if (onCancelPreviewFn) onCancelPreviewFn();
+      render();
+    });
+    colorField.querySelector('#sd-color-apply').addEventListener('click', () => {
+      const patch = {};
+      if (accentDirty && validHex(draftAccent)) patch.customAccent = draftAccent;
+      if (bgDirty && validHex(draftBg)) patch.customBg = draftBg;
+      if (Object.keys(patch).length) emit(patch);
+      else statusEl.textContent = I18N.t('colorSaved');
+    });
     bodyEl.appendChild(colorField);
 
     const langOpts = (selected) => I18N.LANG_OPTIONS.map(o =>

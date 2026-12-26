@@ -19,7 +19,7 @@
       layout: 'auto',
       stageMode: 'overview', // Default to the customizable multi-tier overview!
       cycleSec: 35,
-      cycleOrder: ['gpu', 'cpu', 'ram', 'both', 'stand', 'game'],
+      cycleOrder: ['gpu', 'cpu', 'ram', 'tunnel', 'pulse', 'align', 'both', 'stand', 'game'],
       alertThreshold: 85,
       reducedMotion: false,
       fpsCap: 60,
@@ -90,6 +90,10 @@
     }));
   }
 
+  const FX_SCENES = new Set(['tunnel', 'pulse', 'align']);
+  let fxCycleIdx = 0;
+  let fxCycleStart = 0;
+
   function applyPrefs() {
     DisplayTheme.setCustom({
       preset: prefs.theme,
@@ -100,13 +104,14 @@
     noFlash = prefs.reducedMotion;
     window.__netUnit = prefs.netUnit === 'bytes' ? 'bytes' : 'bits';
     I18N.setConfig({ settingsLang: prefs.settingsLang, uiLang: prefs.uiLang });
-    const engineMode = prefs.stageMode === 'overview' ? 'game' : prefs.stageMode;
+    const nativeScenes = (prefs.cycleOrder || []).filter(k => !FX_SCENES.has(k));
+    const engineMode = (prefs.stageMode === 'overview' || FX_SCENES.has(prefs.stageMode)) ? 'game' : prefs.stageMode;
     S.config({
       suite: 'system',
       pin: engineMode !== 'auto',
       stageMode: engineMode,
       cycleSec: prefs.cycleSec,
-      cycleOrder: prefs.cycleOrder,
+      cycleOrder: nativeScenes.length ? nativeScenes : ['gpu', 'cpu', 'ram', 'both', 'stand'],
       alertThreshold: prefs.alertThreshold
     });
   }
@@ -115,12 +120,25 @@
     const prevStage = prefs.stageMode;
     Object.assign(prefs, patch);
     if (patch.widgets) prefs.widgets = CustomOverview.sanitizeWidgets(patch.widgets);
+    if (patch.stageMode === 'cycle' && prevStage !== 'cycle') {
+      fxCycleIdx = 0;
+      fxCycleStart = performance.now() / 1000;
+    }
     applyPrefs();
     if (patch.stageMode && patch.stageMode !== prevStage &&
-        patch.stageMode !== 'overview' && patch.stageMode !== 'cycle' && patch.stageMode !== 'auto') {
+        patch.stageMode !== 'overview' && patch.stageMode !== 'cycle' && patch.stageMode !== 'auto' && !FX_SCENES.has(patch.stageMode)) {
       S.jumpTo(patch.stageMode);
     }
     if (persist) syncAllToNative();
+  }
+
+  // Live preview without saving or triggering drawer DOM rebuild (fixes color picker auto-close!)
+  function previewTheme(accentHex, bgHex) {
+    DisplayTheme.setCustom({
+      preset: prefs.theme,
+      accent: accentHex !== undefined ? accentHex : prefs.customAccent,
+      bg: bgHex !== undefined ? bgHex : prefs.customBg
+    });
   }
 
   applyPrefs();
@@ -260,11 +278,49 @@
         hoverSettings
       };
 
+      // Support FX full scenes (tunnel / pulse / align) both directly and inside ordered cycle
+      let activeFxScene = FX_SCENES.has(prefs.stageMode) ? prefs.stageMode : null;
+      if (prefs.stageMode === 'cycle' && Array.isArray(prefs.cycleOrder) && prefs.cycleOrder.some(k => FX_SCENES.has(k))) {
+        if (!fxCycleStart) fxCycleStart = sec;
+        const stepDur = max(6, prefs.cycleSec);
+        const idx = floor((sec - fxCycleStart) / stepDur) % prefs.cycleOrder.length;
+        const curKey = prefs.cycleOrder[idx];
+        if (FX_SCENES.has(curKey)) {
+          activeFxScene = curKey;
+        } else if (S.currentPage !== curKey && idx !== fxCycleIdx) {
+          fxCycleIdx = idx;
+          S.jumpTo(curKey);
+        }
+      }
+
       if (prefs.stageMode === 'overview') {
         startedInClock = false;
         ctx.save();
         try {
           CustomOverview.draw(latestData, cw, ch, signals.time, sec, prefs, deckMeta);
+        } finally {
+          ctx.restore();
+        }
+      } else if (activeFxScene) {
+        startedInClock = false;
+        const isClassic = prefs.layout === 'classic' || activeFxScene === 'tunnel';
+        ctx.save();
+        try {
+          if (isClassic) {
+            MeridianFX.drawFullScene(activeFxScene, latestData, 0, 0, cw, ch, signals.time, sec);
+          } else if (ar >= 2.15) {
+            const mainW = round(cl(ch * 1.78, cw * 0.46, cw * 0.62));
+            MeridianFX.drawFullScene(activeFxScene, latestData, 0, 0, mainW, ch, signals.time, sec);
+            PCDeck.drawUltrawide(latestData, mainW, 0, cw - mainW, ch, sec, deckMeta);
+          } else if (ar >= 1.42) {
+            const deckW = round(cl(cw * 0.275, cw * 0.24, cw * 0.31));
+            MeridianFX.drawFullScene(activeFxScene, latestData, 0, 0, cw - deckW, ch, signals.time, sec);
+            PCDeck.drawLandscape(latestData, cw - deckW, 0, deckW, ch, sec, deckMeta);
+          } else {
+            const deckH = round(cl(ch * 0.25, ch * 0.20, ch * 0.28));
+            MeridianFX.drawFullScene(activeFxScene, latestData, 0, 0, cw, ch - deckH, signals.time, sec);
+            PCDeck.drawPortrait(latestData, 0, ch - deckH, cw, deckH, sec, deckMeta);
+          }
         } finally {
           ctx.restore();
         }
@@ -334,7 +390,7 @@
     }
     const k = e.key.toLowerCase();
     if (k === 's' || k === ',') { SettingsUI.toggle(); return; }
-    const map = { '0': 'overview', '1': 'cycle', '2': 'gpu', '3': 'cpu', '4': 'ram', '5': 'both', '6': 'stand', '7': 'game' };
+    const map = { '0': 'overview', '1': 'cycle', '2': 'gpu', '3': 'cpu', '4': 'ram', '5': 'both', '6': 'stand', '7': 'tunnel', '8': 'pulse', '9': 'align' };
     if (map[k]) {
       patchPrefs({ stageMode: map[k] });
     } else if (k === 't') {
@@ -391,6 +447,8 @@
   SettingsUI.mount({
     getState: () => prefs,
     onChange: (patch) => patchPrefs(patch, true),
+    onPreviewTheme: (accent, bg) => previewTheme(accent, bg),
+    onCancelPreview: () => applyPrefs(),
     onReset: () => {
       prefs = defaultPrefs();
       applyPrefs();

@@ -3,7 +3,7 @@
 if(document.title&&!document.getElementById?.('preview'))document.title=document.title.replace(/ (LIVE|DEMO|· Mobile)$/, '')+' · '+(showcase?'DEMO':'LIVE');
 const SystemDisplay=((ctx)=>{
 const PI=Math.PI,TAU=PI*2,sin=Math.sin,cos=Math.cos,abs=Math.abs,min=Math.min,max=Math.max,pow=Math.pow,floor=Math.floor,round=Math.round,sqrt=Math.sqrt;
-const PEARL='#FFE5D8',WHITE='#FFFCF7',finite=Number.isFinite;
+const WHITE='#FFFCF7',finite=Number.isFinite;
 let room=0;
 let morphGPU=-1,hideGpuReadout=false,footerOffset=0,portraitLayout=false,dock=null,extraChart=0;
 const cl=(x,a=0,b=1)=>min(b,max(x,a)), mix=(a,b,p)=>a+(b-a)*p,
@@ -618,7 +618,7 @@ function geometry(f){
   const hot=1-soft(abs(ang(a,phi)),.06,1.1);
   const white=long?INK:color(themeColor('#515A5D','#9EA9B3'),METAL,.6+.4*wiggle);
   let tint=color(white,SIGNAL,mix(active,hot,smo(p,.16,.357)));
-  tint=color(tint,color('#30373C','#825039',.24+.24*u),smo(z,.501,.961));
+  tint=color(tint,color('#30373C',SIG.lineMid,.24+.24*u),smo(z,.501,.961));
   return {A,I,color:tint,w:mix(long?3.5:2.5,1.75,smo(z,.16,.863))}
  };
  return {p,z,k,phi,beta,head,blade,line,sample,curve,contour};
@@ -645,7 +645,7 @@ function unwind(f){
    for(let j=len;j>=0;j--)path.push(g.contour(1-span*j/len))
  }
  if(fill>0&&path.length){
-    isolate(fill,()=>chain([...path,[RX,HZ],[X,HZ]],null,0,fade(0,Y,0,HZ,[[0,'#FF612D6B'],[1,'#FF612D05']])));
+    isolate(fill,()=>chain([...path,[RX,HZ],[X,HZ]],null,0,fade(0,Y,0,HZ,[[0,SIG.areaTop],[1,SIG.areaBot]])));
  }
  const strength=1-smo(p,.01,.16);
  const needle=strength>.001?Meridian.secondsBlade(746,268,head,f.wall):null;
@@ -716,7 +716,7 @@ function standbyGraphic(f){
 }
 // One strip, sampled at the same 96 positions for the chart and both rotating assemblies.
 const gx=u=>TX+X+GW*u;
-const lineInk=u=>color('#30373C','#825039',.24+.24*u);
+const lineInk=u=>color('#30373C',SIG.lineMid,.24+.24*u);
 const sat=(x,a,b)=>ramp(norm(x,a,b),.40,.46);
 const fadeUp=(f,x)=>{const v=1-smo(x,.01,f.a==="both"?.121:.285);if(v>.001)isolate(v,()=>shift(TX,0,()=>chartScale({...f,p:1})))};
 const plus=(a,b)=>[a[0]+b[0],a[1]+b[1]];
@@ -733,13 +733,13 @@ function trail(points,width=2.6,col=SIGNAL,size=5.5,opacity=1){
     let a=floor(n*j/8),b=floor(n*(j+1)/8);
     if(b>a)isolate((.11+.89*j/7)**1.64,()=>chain(points.slice(a,b+1),col,width*(.55+.45*j/7)))
    }
-   dot(...points[n],size,col);if(size>3.6)dot(...points[n],size*.43,PEARL)
+   dot(...points[n],size,col);if(size>3.6)dot(...points[n],size*.43,SIG.pearl)
  })
 }
 function plotLayer(head,base,a,fill=.7){
  if(a<=.001)return;
  isolate(a,()=>{
-  chain([...head,...base.slice().reverse()],null,0,fade(0,Y,0,HZ,[[0,'#FF612D6B'],[1,'#FF612D05']]));
+  chain([...head,...base.slice().reverse()],null,0,fade(0,Y,0,HZ,[[0,SIG.areaTop],[1,SIG.areaBot]]));
   chain(head,SIGNAL,2.55);
  })
 }
@@ -853,7 +853,7 @@ function cpuArt(f,cx,cy,sc,progress=1,compact=0,drawPins=true,lens=null,layer=nu
     // Package, gasket and etched substrate, in the same orthographic camera.
     slab(P,0,0,-28,132,7,'#151B1E','#58646B','#30383C','#758387',1.6);
     slab(P,0,0,-24+3*peel,127,4,'#1A2023','#2A363A','#283033','#9BA7AB',1.48);
-    slab(P,0,0,-19+10*peel,120,5,'#171B1D','#76371F','#552415',SIGNAL,1.8);
+    slab(P,0,0,-19+10*peel,120,5,'#171B1D',SIG.dark2,SIG.dark3,SIGNAL,1.8);
     const z=-14+14*peel;
     slab(P,0,0,z,126,9,'#0F1416','#344044','#1E262B','#BDC8C9',1.86);
     for(let i=0;i<24;i++){
@@ -889,10 +889,10 @@ function cpuArt(f,cx,cy,sc,progress=1,compact=0,drawPins=true,lens=null,layer=nu
      let z=mix(3,top-4,(h+1)/4);
      chain([P(x-R+1,y+R-1,z),P(x+R-1,y+R-1,z),P(x+R-1,y-R+1,z)],h===2?'#8D999C':'#525F62',1.03);
     }
-    slab(P,x,y,top-3,R-1,4.1,'#6A2E18','#EE5B2A','#943E20',null,0);
+    slab(P,x,y,top-3,R-1,4.1,SIG.dark2,SIG.main,SIG.dark1,null,0);
     const core=k===4;
     const dark=color('#1D262B','#434E51',flash*.75);
-    slab(P,x,y,top,R,4,core?SIGNAL:dark,core?'#DB481B':'#ADB9BC',core?'#AE3515':'#697378',core?'#FF9667':color(METAL,WHITE,.66),1.65+compact*.66);
+    slab(P,x,y,top,R,4,core?SIGNAL:dark,core?SIG.mid:'#ADB9BC',core?SIG.dark1:'#697378',core?SIG.bright2:color(METAL,WHITE,.66),1.65+compact*.66);
     if(core){
      P.plane(x,y,top+.24,()=>Meridian.emblem(ctx,0,0,21.4,INK,1,0,17.6));
     }else{
@@ -901,7 +901,7 @@ function cpuArt(f,cx,cy,sc,progress=1,compact=0,drawPins=true,lens=null,layer=nu
      for(let n=0;n<8;n++){
        const bright=cl((power*8-n)*1.53);
        const X=x-19.75+n*5.68;
-       const tone=swatch('#833818','#FF6E36',.40*flash+.39*energy+.23*cos(2.1*t-.56*n+k));
+       const tone=swatch(SIG.dark2,SIG.bright1,.40*flash+.39*energy+.23*cos(2.1*t-.56*n+k));
        seg(P(X,y-19.8,top+.26),P(X,y+19.8,top+.26),color('#344146',tone,bright),n===0?2.95:3.05);
      }
      const q=(a*.52-delay+.95);
@@ -909,7 +909,7 @@ function cpuArt(f,cx,cy,sc,progress=1,compact=0,drawPins=true,lens=null,layer=nu
      if(phase<.33){
         const shine=sin(phase/.33*PI)**2;
         const X=x-20+40*phase/.33;
-        isolate(.84*shine,()=>seg(P(X,y-20,top+.49),P(X,y+20,top+.49),PEARL,3.2))
+        isolate(.84*shine,()=>seg(P(X,y-20,top+.49),P(X,y+20,top+.49),SIG.pearl,3.2))
      }
     }
    });
@@ -955,7 +955,7 @@ function memoryArt(f,cx,cy,sc,progress=1){
     }
     for(let j=0;j<9;j++){
        const x=X-px+19+j*4;
-       seg(P(x,Y+py,Z-1.2),P(x,Y+py,Z-min(5,step*.64)),i%4===3?'#EBAA84':'#798589',1)
+       seg(P(x,Y+py,Z-1.2),P(x,Y+py,Z-min(5,step*.64)),i%4===3?SIG.bright2:'#798589',1)
     }
     if(i===15){
       const lev=k;
@@ -967,7 +967,7 @@ function memoryArt(f,cx,cy,sc,progress=1){
          const y=Y-py+26+u*27.65;
          const b=cl((sig*6-u)*1.8);
          const tone=color('#353F43','#627074',.37+.20*cos(t*1.9-u*.62-j*.34));
-         const lit=color('#9D3B1D','#FF753F',.62+.34*cos(j*.53+t));
+         const lit=color(SIG.dark1,SIG.bright1,.62+.34*cos(j*.53+t));
          poly(corners(P,x,y,Z+.8,5.20,11.9),color(tone,lit,b));
        }
       }
@@ -980,9 +980,9 @@ function memoryArt(f,cx,cy,sc,progress=1){
   isolate(k,()=>{
     const z=base+(covered-1)*step;
     const p=corners(P,0,0,z,px+1,py+1);
-    chain([p[3],p[2],p[1]],'#9B381C',6);
+    chain([p[3],p[2],p[1]],SIG.dark1,6);
     chain([p[3],p[2],p[1]],SIGNAL,3.6);
-    dot(...p[2],4.6,PEARL)
+    dot(...p[2],4.6,SIG.pearl)
   });
  })
 }
@@ -1068,12 +1068,12 @@ function frame(m){
    const energ=bell((z-2)-zRay,7.75),hover=smo(k,(split?.301:.214)+i*.039,(split?.636:.553)+i*.037);
    if(hover<=0)continue;
    const feel=(x,v,h)=>P(x,v*stage,h-7*(1-hover));
-   const face=color('#151C20','#9C3D1B',energ);
-   const matte=color('#39464B','#CF5122',energ);
+   const face=color('#151C20',SIG.dark1,energ);
+   const matte=color('#39464B',SIG.mid,energ);
    const lip=color('#89969C',SIGNAL,energ);
    isolate(soft(hover,0,.45),()=>{
-    const plate=metal(feel,z,195+energ,82+energ,5.4,face,matte,color('#414C50','#CB511E',energ),lip,w*1.16);
-    rim(plate,color('#A1ADB1','#FF9760',energ),w*(compact?2.33:1.66));
+    const plate=metal(feel,z,195+energ,82+energ,5.4,face,matte,color('#414C50',SIG.mid,energ),lip,w*1.16);
+    rim(plate,color('#A1ADB1',SIG.bright2,energ),w*(compact?2.33:1.66));
    })
  }
  const lid=smo(k,split?.383:.319,split?.678:.655);
@@ -1111,18 +1111,18 @@ function lightSheet(m,stage){
  isolate(op,()=>{
    for(let j=4;j>0;j--){
      const r=3+j*2;
-     isolate(.111,()=>front(z+r,z-r,'#FC5520','#EE531E'))
+     isolate(.111,()=>front(z+r,z-r,SIG.main,SIG.mid))
    }
-   front(z+3.9,z-3.9,'#FF6024','#E64A12');
-   solid(z-3.7,1.68,'#AB390F');
-   solid(z+3.8,1.74,'#FF995C');
-   solid(z+1.1,1.35,'#FF792D');
+   front(z+3.9,z-3.9,SIG.main,SIG.mid);
+   solid(z-3.7,1.68,SIG.dark1);
+   solid(z+3.8,1.74,SIG.bright2);
+   solid(z+1.1,1.35,SIG.bright1);
    const e=edge(z+2.6);
    const p=sat(wave,.12,.878);
    // Sweep across the two exposed faces, clockwise.
    const path=q=>q<.698?blend(e[0],e[1],q/.698):blend(e[1],e[2],(q-.698)/.302);
    const points=Array.from({length:25},(_,i)=>path(cl(p-(1-i/24)*.228)));
-   trail(points,2.7*w,'#FFCA90',2.32*w,sin(p*PI)**.4)
+   trail(points,2.7*w,SIG.bright2,2.32*w,sin(p*PI)**.4)
  })
 }
 function sockets(m){
@@ -1193,9 +1193,9 @@ function charge(m,i,u,v){
  const field=.5+.5*cos(-.64*i+4.05*v-.76*u+3.7*age);
  const noise=sin(19*v+4*u+5.2*i+age*1.9);
  const warmth=cl((.327+.063*bank+.11*field+.028*noise+.235*tail-.116*leading)*initial);
- let ink=(warmth>.464 ? color('#F5501E','#FF7934',(warmth-.464)/.321) : color('#57200F','#F5501E',warmth/.464));
- const high=color(ink,'#FF9F4B',head);
- const lit=color(high,'#FFE7B3',head**3.2*.77);
+ let ink=(warmth>.464 ? color(SIG.main,SIG.bright1,(warmth-.464)/.321) : color(SIG.dark3,SIG.main,warmth/.464));
+ const high=color(ink,SIG.bright2,head);
+ const lit=color(high,SIG.hot,head**3.2*.77);
  let ignite=initial;
  if(exit)ignite*=smo(k-.16*(1-mirror)-.043*abs(2.5-i),.493,.779);
  return {tint:color('#303B3F',lit,ignite),head:head*ignite,ignite}
@@ -1214,9 +1214,9 @@ function tiles(m) {
     if(r<.0001)continue;
     const m1=smo(r,.034,.967);
     isolate(soft(r,.091,.949),()=>{
-      const lid=color('#1C2427','#361607',active);
-      const edge=color('#93A4A9','#DE5D28',active);
-      slab(G,0,0,0,20.5,4.1,lid,'#72270F','#994319',edge,1.28*w,69.8);
+      const lid=color('#1C2427',SIG.dark4,active);
+      const edge=color('#93A4A9',SIG.mid,active);
+      slab(G,0,0,0,20.5,4.1,lid,SIG.dark2,SIG.dark1,edge,1.28*w,69.8);
       for(let b=0;b<ny;b++){
         const v=(b+.5-ny*.5)*dy;
         for(let a=0;a<nx;a++){
@@ -1226,7 +1226,7 @@ function tiles(m) {
           const z=.15+high*1.25;
           const rect=corners(G,u,v,z,dx*(.424+.014*high),dy*(.424+.014*high));
           poly(rect,q.tint);
-          if(!compact&&high>.09)seg(rect[0],rect[1],color(q.tint,'#FFF2C5',high),.89*w)
+          if(!compact&&high>.09)seg(rect[0],rect[1],color(q.tint,SIG.hot,high),.89*w)
         }
       }
     })
@@ -1312,7 +1312,7 @@ function pathways(m){
      }
    }
    isolate(fill,()=>{
-      chain([...upper,...bottom.slice().reverse()],null,0,fade(0,Y,0,HZ,[[0,'#FF612D6B'],[1,'#FF612D05']]));
+      chain([...upper,...bottom.slice().reverse()],null,0,fade(0,Y,0,HZ,[[0,SIG.areaTop],[1,SIG.areaBot]]));
    })
  }
  const atEdge=split?smo(k,.178,.442):smo(k,.135,.399);
@@ -1447,7 +1447,7 @@ function ramFilm(f,k){
       if(i%4===3)seg(P(-L,B,-1),P(-L+16,B,-1),SIGNAL,3.24);
       if(cap>.04)for(let j=0;j<9;j++){
         const x=-L+19+j*4;
-        seg(P(x,B,-1.2),P(x,B,-thickness*.796),i%4===3?'#F6B48F':'#889496',1.04)
+        seg(P(x,B,-1.2),P(x,B,-thickness*.796),i%4===3?SIG.bright2:'#889496',1.04)
       }
       if(i===15){
         const ink=smo(k,.577,.952);
@@ -1458,7 +1458,7 @@ function ramFilm(f,k){
            for(let n=0;n<6;n++){
              const y=-B+26+n*27.65;
              const tone=color('#353F43','#627074',.37+.20*cos(t*1.9-n*.62-j*.34));
-             const lit=color('#9D3B1D','#FF753F',.62+.34*cos(j*.53+t));
+             const lit=color(SIG.dark1,SIG.bright1,.62+.34*cos(j*.53+t));
              poly(corners(P,x,y,.8,5.20,11.9),color(tone,lit,cl((sig*6-n)*1.8)));
            }
          }
@@ -1467,7 +1467,7 @@ function ramFilm(f,k){
       }
     });
    }
-   if(ghost>.001)isolate(ghost,()=>chain(outline,null,0,fade(0,Y0(),0,HZ,[[0,'#FF612D6B'],[1,'#FF612D05']])));
+   if(ghost>.001)isolate(ghost,()=>chain(outline,null,0,fade(0,Y0(),0,HZ,[[0,SIG.areaTop],[1,SIG.areaBot]])));
    function Y0(){return 194}
    const reflected=smo(k,.073+lag,.400+lag);
    if(cap<.9999){
@@ -1493,8 +1493,8 @@ function ramFilm(f,k){
  const pick=orig=>blend(poses[lo][orig],poses[hi][orig],move-lo);
  const s=pick('ul'),center=pick('ll'),e=pick('lr');
  if(edgeK>.0001)isolate(edgeK,()=>{
-   chain([s,center,e],'#9B381C',6);chain([s,center,e],SIGNAL,3.6);
-   dot(...center,4.45,PEARL)
+   chain([s,center,e],SIG.dark1,6);chain([s,center,e],SIGNAL,3.6);
+   dot(...center,4.45,SIG.pearl)
  });
  const progress=sat(k,.342,.841);
  if(progress<1){
@@ -1502,7 +1502,7 @@ function ramFilm(f,k){
   const point=u=>blend(ride(u),center,smo(u,.739,1));
   const points=Array.from({length:49},(_,i)=>point(cl(progress-(1-i/48)*.216)));
   if(progress>.001)trail(points,3.01,SIGNAL,0,sin(PI*progress)**.52);
-  dot(...point(progress),mix(7,4.45,progress),color(SIGNAL,PEARL,progress**3))
+  dot(...point(progress),mix(7,4.45,progress),color(SIGNAL,SIG.pearl,progress**3))
  }
  fadeUp(f,k)
 }

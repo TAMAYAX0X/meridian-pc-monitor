@@ -298,13 +298,38 @@
   color: var(--m-ink, #F5F4EF);
 }
 .sd-color-input {
-  width: 44px;
+  width: 38px;
   height: 28px;
   border: 1px solid var(--m-hair, #34393D);
   border-radius: 6px;
   background: transparent;
   padding: 2px;
   cursor: pointer;
+}
+.sd-hex-input {
+  width: 78px;
+  height: 28px;
+  box-sizing: border-box;
+  background: var(--m-bg, #090B0D);
+  color: var(--m-ink, #F5F4EF);
+  border: 1px solid var(--m-hair, #34393D);
+  border-radius: 6px;
+  padding: 0 7px;
+  font: 500 12px B, monospace;
+  text-transform: uppercase;
+  outline: none;
+}
+.sd-hex-input:focus {
+  border-color: var(--m-signal, #FF612D);
+}
+.sd-color-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px solid color-mix(in srgb, var(--m-hair, #34393D) 60%, transparent);
 }
 .sd-foot {
   padding: 12px 20px;

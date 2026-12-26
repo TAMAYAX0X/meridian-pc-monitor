@@ -622,6 +622,173 @@ const I18N = (() => {
     }
   };
 
+
+  const EXTRA_V11 = {
+    en: {
+      style_ribbon: '3D Flowing Pulse Ribbon (Original)',
+      style_rings: 'Concentric Reticle Rings (Original Align)',
+      style_tunnel: 'Quantum Warp Tunnel (Original)',
+      mode_tunnel: 'Lock · Quantum Warp Tunnel Clock',
+      mode_pulse: 'Lock · 3D Flowing Pulse Ribbon',
+      mode_align: 'Lock · Concentric Reticle Rings',
+      cyc_tunnel: 'Quantum Warp Tunnel Clock',
+      cyc_pulse: '3D Flowing Pulse Ribbon',
+      cyc_align: 'Concentric Reticle Rings',
+      applyColor: 'Apply',
+      cancelBtn: 'Cancel',
+      colorDraftHint: 'Pick or type #HEX, then click Apply',
+      colorPreviewPending: 'Previewing live — click Apply to save',
+      colorSaved: 'Palette saved'
+    },
+    'zh-CN': {
+      style_ribbon: '3D 立体丝带波形（原版 Pulse）',
+      style_rings: '同心准星脉冲环（原版 Align）',
+      style_tunnel: '量子星流隧道（原版 Quantum）',
+      mode_tunnel: '锁定 · 量子星流隧道时钟',
+      mode_pulse: '锁定 · 3D 立体丝带波形页',
+      mode_align: '锁定 · 同心准星校准环页',
+      cyc_tunnel: '量子星流隧道时钟',
+      cyc_pulse: '3D 立体丝带波形',
+      cyc_align: '同心准星校准环',
+      applyColor: '应用确认',
+      cancelBtn: '取消',
+      colorDraftHint: '拖动调色盘或输入 #HEX，点「应用确认」保存',
+      colorPreviewPending: '实时预览中（3D 模型同步变色）— 请点应用确认',
+      colorSaved: '配色已保存'
+    },
+    'zh-TW': {
+      style_ribbon: '3D 立體絲帶波形（原版 Pulse）',
+      style_rings: '同心準星脈衝環（原版 Align）',
+      style_tunnel: '量子星流隧道（原版 Quantum）',
+      mode_tunnel: '鎖定 · 量子星流隧道時鐘',
+      mode_pulse: '鎖定 · 3D 立體絲帶波形頁',
+      mode_align: '鎖定 · 同心準星校準環頁',
+      cyc_tunnel: '量子星流隧道時鐘',
+      cyc_pulse: '3D 立體絲帶波形',
+      cyc_align: '同心準星校準環',
+      applyColor: '套用確認',
+      cancelBtn: '取消',
+      colorDraftHint: '拖曳調色盤或輸入 #HEX，按「套用確認」儲存',
+      colorPreviewPending: '即時預覽中 — 請按套用確認儲存',
+      colorSaved: '配色已儲存'
+    },
+    ja: {
+      style_ribbon: '3D パルスリボン波形（原版）',
+      style_rings: '同心レティクルリング（原版）',
+      style_tunnel: 'クォンタム星流トンネル（原版）',
+      mode_tunnel: '固定 · クォンタム星流トンネル時計',
+      mode_pulse: '固定 · 3D パルスリボン波形',
+      mode_align: '固定 · 同心レティクルリング',
+      cyc_tunnel: 'クォンタム星流トンネル時計',
+      cyc_pulse: '3D パルスリボン波形',
+      cyc_align: '同心レティクルリング',
+      applyColor: '適用',
+      cancelBtn: 'キャンセル',
+      colorDraftHint: '選択または #HEX 入力後「適用」で保存',
+      colorPreviewPending: 'ライブプレビュー中 — 適用で保存',
+      colorSaved: '保存しました'
+    },
+    ko: {
+      style_ribbon: '3D 펄스 리본 파형 (원본)',
+      style_rings: '동심 조준 링 (원본 Align)',
+      style_tunnel: '퀀텀 워프 터널 (원본)',
+      mode_tunnel: '고정 · 퀀텀 워프 터널 시계',
+      mode_pulse: '고정 · 3D 펄스 리본 파형',
+      mode_align: '고정 · 동심 조준 링',
+      cyc_tunnel: '퀀텀 워프 터널 시계',
+      cyc_pulse: '3D 펄스 리본 파형',
+      cyc_align: '동심 조준 링',
+      applyColor: '적용 확인',
+      cancelBtn: '취소',
+      colorDraftHint: '색상 선택 또는 #HEX 입력 후 적용 클릭',
+      colorPreviewPending: '실시간 미리보기 중 — 적용을 눌러 저장',
+      colorSaved: '색상 저장됨'
+    },
+    de: {
+      style_ribbon: '3D-Impulsband (Original Pulse)',
+      style_rings: 'Konzentrische Ringe (Original Align)',
+      style_tunnel: 'Quanten-Warptunnel (Original)',
+      mode_tunnel: 'Fix · Quanten-Warptunnel-Uhr',
+      mode_pulse: 'Fix · 3D-Impulsband',
+      mode_align: 'Fix · Konzentrische Ringe',
+      cyc_tunnel: 'Quanten-Warptunnel-Uhr',
+      cyc_pulse: '3D-Impulsband',
+      cyc_align: 'Konzentrische Ringe',
+      applyColor: 'Anwenden',
+      cancelBtn: 'Abbrechen',
+      colorDraftHint: 'Wählen oder #HEX eingeben, dann Anwenden',
+      colorPreviewPending: 'Live-Vorschau — zum Speichern Anwenden klicken',
+      colorSaved: 'Gespeichert'
+    },
+    fr: {
+      style_ribbon: 'Ruban 3D Pulse (Original)',
+      style_rings: 'Anneaux concentriques (Original Align)',
+      style_tunnel: 'Tunnel quantique (Original)',
+      mode_tunnel: 'Fixe · Tunnel quantique',
+      mode_pulse: 'Fixe · Ruban 3D Pulse',
+      mode_align: 'Fixe · Anneaux concentriques',
+      cyc_tunnel: 'Tunnel quantique',
+      cyc_pulse: 'Ruban 3D Pulse',
+      cyc_align: 'Anneaux concentriques',
+      applyColor: 'Appliquer',
+      cancelBtn: 'Annuler',
+      colorDraftHint: 'Choisissez ou saisissez #HEX puis Appliquer',
+      colorPreviewPending: 'Aperçu en direct — cliquez sur Appliquer',
+      colorSaved: 'Enregistré'
+    },
+    es: {
+      style_ribbon: 'Cinta 3D Pulse (Original)',
+      style_rings: 'Anillos concéntricos (Original Align)',
+      style_tunnel: 'Túnel cuántico (Original)',
+      mode_tunnel: 'Fijo · Túnel cuántico',
+      mode_pulse: 'Fijo · Cinta 3D Pulse',
+      mode_align: 'Fijo · Anillos concéntricos',
+      cyc_tunnel: 'Túnel cuántico',
+      cyc_pulse: 'Cinta 3D Pulse',
+      cyc_align: 'Anillos concéntricos',
+      applyColor: 'Aplicar',
+      cancelBtn: 'Cancelar',
+      colorDraftHint: 'Elige o escribe #HEX y pulsa Aplicar',
+      colorPreviewPending: 'Vista previa — pulsa Aplicar para guardar',
+      colorSaved: 'Guardado'
+    },
+    ru: {
+      style_ribbon: '3D-лента Pulse (Оригинал)',
+      style_rings: 'Концентрические кольца (Align)',
+      style_tunnel: 'Квантовый туннель (Оригинал)',
+      mode_tunnel: 'Фикс · Квантовый туннель',
+      mode_pulse: 'Фикс · 3D-лента Pulse',
+      mode_align: 'Фикс · Концентрические кольца',
+      cyc_tunnel: 'Квантовый туннель',
+      cyc_pulse: '3D-лента Pulse',
+      cyc_align: 'Концентрические кольца',
+      applyColor: 'Применить',
+      cancelBtn: 'Отмена',
+      colorDraftHint: 'Выберите цвет или #HEX, затем Применить',
+      colorPreviewPending: 'Предпросмотр — нажмите Применить',
+      colorSaved: 'Сохранено'
+    },
+    pt: {
+      style_ribbon: 'Fita 3D Pulse (Original)',
+      style_rings: 'Anéis Concêntricos (Original Align)',
+      style_tunnel: 'Túnel Quântico (Original)',
+      mode_tunnel: 'Fixo · Túnel Quântico',
+      mode_pulse: 'Fixo · Fita 3D Pulse',
+      mode_align: 'Fixo · Anéis Concêntricos',
+      cyc_tunnel: 'Túnel Quântico',
+      cyc_pulse: 'Fita 3D Pulse',
+      cyc_align: 'Anéis Concêntricos',
+      applyColor: 'Aplicar',
+      cancelBtn: 'Cancelar',
+      colorDraftHint: 'Escolha ou digite #HEX e clique em Aplicar',
+      colorPreviewPending: 'Prévia ao vivo — clique em Aplicar para salvar',
+      colorSaved: 'Salvo'
+    }
+  };
+  for (const [k, v] of Object.entries(EXTRA_V11)) {
+    if (DICTS[k]) Object.assign(DICTS[k], v);
+  }
+
   let sysHint = '';
   let settingsLangPref = 'auto';
   let uiLangPref = 'en';

@@ -442,6 +442,9 @@ namespace MeridianSystem
                 case "st_gpu": return zhCN ? "锁定 · 3D GPU 显卡特写" : zhTW ? "鎖定 · 3D GPU 顯示卡" : ja ? "固定 · 3D GPU" : ko ? "고정 · 3D GPU" : "Lock · 3D GPU";
                 case "st_cpu": return zhCN ? "锁定 · 3D CPU 芯片矩阵" : zhTW ? "鎖定 · 3D CPU 晶片矩陣" : ja ? "固定 · 3D CPU" : ko ? "고정 · 3D CPU" : "Lock · 3D CPU";
                 case "st_ram": return zhCN ? "锁定 · 3D RAM 内存堆栈" : zhTW ? "鎖定 · 3D RAM 記憶體堆疊" : ja ? "固定 · 3D RAM" : ko ? "고정 · 3D RAM" : "Lock · 3D RAM";
+                case "st_tunnel": return zhCN ? "锁定 · 量子星流隧道时钟" : zhTW ? "鎖定 · 量子星流隧道時鐘" : ja ? "固定 · クォンタム星流トンネル" : ko ? "고정 · 퀀텀 워프 터널" : "Lock · Quantum Warp Tunnel";
+                case "st_pulse": return zhCN ? "锁定 · 3D 立体丝带波形" : zhTW ? "鎖定 · 3D 立體絲帶波形" : ja ? "固定 · 3D パルスリボン波形" : ko ? "고정 · 3D 펄스 리본 파형" : "Lock · 3D Pulse Ribbon";
+                case "st_align": return zhCN ? "锁定 · 同心准星校准环" : zhTW ? "鎖定 · 同心準星校準環" : ja ? "固定 · 同心レティクルリング" : ko ? "고정 · 동심 조준 링" : "Lock · Concentric Align Rings";
                 case "st_both": return zhCN ? "锁定 · CPU+GPU 联合双核" : zhTW ? "鎖定 · CPU+GPU 聯合雙核" : ja ? "固定 · CPU+GPU 統合" : ko ? "고정 · CPU+GPU 통합" : "Lock · Combined CPU+GPU";
                 case "st_stand": return zhCN ? "锁定 · 96 线类圆形时钟" : zhTW ? "鎖定 · 96 線類圓形時鐘" : ja ? "固定 · 96線時計" : ko ? "고정 · 96선 원형 시계" : "Lock · 96-Blade Clock";
                 case "st_game": return zhCN ? "锁定 · 原版 4 秒负载曲线" : zhTW ? "鎖定 · 原版 4 秒負載曲線" : ja ? "固定 · 4秒波形" : ko ? "고정 · 4초 파형" : "Lock · 4s Load Trace";
@@ -500,7 +503,7 @@ namespace MeridianSystem
             _trayMenu.Items.Add(monMenu);
 
             var stageMenu = new ToolStripMenuItem(Tr("stage"));
-            foreach (var key in new[] { "overview", "cycle", "auto", "gpu", "cpu", "ram", "both", "stand", "game" })
+            foreach (var key in new[] { "overview", "cycle", "auto", "gpu", "cpu", "ram", "tunnel", "pulse", "align", "both", "stand", "game" })
             {
                 string k = key;
                 AddRadioItem(stageMenu, Tr("st_" + k), _settings.StageMode == k, () =>
